@@ -280,7 +280,9 @@ function prepare(hero: Hero, pieces: readonly Piece[], look: Seek, aim: Aim, own
   const launchOf = (a: Aim): V3 => dirToCarrier(hero.carrier, sub(a.arc.velocity, look.carried))
   const span = pushLength(flat(own), edge, surgeOf(own, launchOf(aim)))
   let planned = aim
-  for (let i = 0; i < 2; i++) planned = reaim(pieces, shapes, aim, endOf(hero, look, own, launchOf(planned), span))
+  for (let i = 0; i < 2; i++) {
+    planned = reaim(pieces, shapes, aim, endOf(hero, look, own, launchOf(planned), span)) ?? planned
+  }
   return begin(hero, look, planned, sub(planned.arc.velocity, look.carried), span)
 }
 

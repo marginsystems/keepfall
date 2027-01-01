@@ -99,7 +99,8 @@ test('a gap too wide from rest is crossed with carried speed', () => {
     const b = bench([cart, floor('far', 7.5, 30)], v3(0, 0, 1.5))
     release(b.pieces[0], [])
     b.run(0.5, { forward: 1, jump: true }, () => !!b.hero.air)
-    return b.hero.air?.target?.piece === 1
+    assert.ok(b.hero.air)
+    return b.hero.air.target?.piece === 1
   }
   assert.equal(attempt(0), false)
   assert.equal(attempt(3.5), true)

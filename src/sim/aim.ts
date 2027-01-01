@@ -105,13 +105,13 @@ function flatter(
   return blocked(shapes, from, aimed, target.piece) ? arc : aimed
 }
 
-export function reaim(pieces: readonly Piece[], shapes: readonly Shape[], aim: Aim, s: Seek): Aim {
+export function reaim(pieces: readonly Piece[], shapes: readonly Shape[], aim: Aim, s: Seek): Aim | null {
   const { target } = aim
   const again = seek(pieces, shapes, { ...s, only: target.block.index })
   if (again?.target.kind === target.kind) return again
   const boost = Math.max(0, dot(s.carried, s.dir)) + 1
   const arc = solve(s.from, target, pieces, s.pace + boost, LEAP.most + boost)
-  if (!arc) return { target, arc: arcOver(s.from, arrival(target, pieces, aim.arc.time), aim.arc.time) }
+  if (!arc) return null
   return { target, arc: target.kind === 'land' ? flatter(s.from, target, pieces, shapes, arc, LEAP.most + boost) : arc }
 }
 
