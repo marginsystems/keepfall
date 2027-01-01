@@ -63,17 +63,22 @@ export async function open(query: string, width = 1280, height = 720, root = 'di
   await new Promise<void>((r) => server.listen(0, '127.0.0.1', r))
   const windows = process.platform === 'win32'
   const soft = process.env.MERGESTORM_BOX === '1' && !windows
-  const browser = await chromium.launch({
-    headless: !windows,
-    channel: windows ? 'chrome' : undefined,
-    executablePath: windows ? undefined : localChrome(),
-    args: [
-      '--mute-audio',
-      '--disable-dev-shm-usage',
-      ...(process.platform === 'darwin' ? ['--use-angle=metal', '--enable-gpu'] : []),
-      ...(soft ? ['--use-gl=angle', '--use-angle=gl-egl', '--ignore-gpu-blocklist'] : []),
-    ],
-  })
+  const browser = await chromium
+    .launch({
+      headless: !windows,
+      channel: windows ? 'chrome' : undefined,
+      executablePath: windows ? undefined : localChrome(),
+      args: [
+        '--mute-audio',
+        '--disable-dev-shm-usage',
+        ...(process.platform === 'darwin' ? ['--use-angle=metal', '--enable-gpu'] : []),
+        ...(soft ? ['--use-gl=angle', '--use-angle=gl-egl', '--ignore-gpu-blocklist'] : []),
+      ],
+    })
+    .catch((e: unknown) => {
+      server.close()
+      throw e
+    })
   const close = async (): Promise<void> => {
     await browser.close()
     server.close()

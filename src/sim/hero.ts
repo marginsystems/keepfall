@@ -141,7 +141,7 @@ function walk(hero: Hero, pieces: Piece[], c: Controls, events: SimEvent[]): voi
   }
   const support = hero.support >= 0 ? pieces[hero.support] : null
   if (support && !solid(support)) {
-    launch(hero, pieces, add(hero.velocity, v3()), null, false, events)
+    launch(hero, pieces, add(hero.velocity, v3()), null, false, events, 0, add(hero.velocity, v3()))
     return
   }
   const anchor = climbing && s.grip ? s.grip : local(hero)
@@ -322,8 +322,8 @@ function launch(
   target: Target | null,
   pushed: boolean,
   events: SimEvent[],
-  time = 0,
-  carried: V3 = v3(),
+  time: number,
+  carried: V3,
 ): void {
   const at = toWorld(hero.carrier.pose, local(hero))
   const air: Air = { at, velocity, clock: 0, top: at.y, start: at.y, left: time, target, from: hero.support, carried }

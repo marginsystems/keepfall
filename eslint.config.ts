@@ -1,3 +1,4 @@
+import { dirname, relative, resolve, sep } from 'node:path'
 import js from '@eslint/js'
 import type { Rule } from 'eslint'
 import tseslint from 'typescript-eslint'
@@ -23,6 +24,35 @@ const noComments: Rule.RuleModule = {
       }
     },
   }),
+}
+
+const SIM = resolve(import.meta.dirname, 'src/sim')
+
+function insideSim(from: string, source: unknown): boolean {
+  if (typeof source !== 'string' || !source.startsWith('.')) return false
+  const path = relative(SIM, resolve(dirname(from), source))
+  return path !== '..' && !path.startsWith(`..${sep}`)
+}
+
+const simOnly: Rule.RuleModule = {
+  meta: {
+    type: 'problem',
+    schema: [],
+    messages: { outside: 'The simulation knows only src/sim.' },
+  },
+  create: (context) => {
+    const check = (node: Rule.Node, source: unknown): void => {
+      if (!insideSim(context.filename, source)) context.report({ node, messageId: 'outside' })
+    }
+    return {
+      ImportDeclaration: (node) => check(node, node.source.value),
+      ExportAllDeclaration: (node) => check(node, node.source.value),
+      ExportNamedDeclaration: (node) => {
+        if (node.source) check(node, node.source.value)
+      },
+      ImportExpression: (node) => check(node, node.source.type === 'Literal' ? node.source.value : undefined),
+    }
+  },
 }
 
 const EFFECT = '/^use(?:Layout|Insertion)?Effect$/'
@@ -65,7 +95,7 @@ export default tseslint.config(
   {
     files: ['**/*.{ts,tsx}'],
     extends: [tseslint.configs.recommendedTypeChecked],
-    plugins: { game: { rules: { 'no-comments': noComments } } },
+    plugins: { game: { rules: { 'no-comments': noComments, 'sim-only': simOnly } } },
     languageOptions: { parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname } },
     linterOptions: { noInlineConfig: true },
     rules: {
@@ -107,10 +137,7 @@ export default tseslint.config(
     rules: {
       'no-restricted-syntax': ['error', ...everywhere, ...simulation],
       'no-restricted-globals': ['error', ...BROWSER],
-      'no-restricted-imports': [
-        'error',
-        { patterns: [{ regex: '^three(?:/|$)|^\\.\\./(?!sim/)', message: 'The simulation knows only src/sim.' }] },
-      ],
+      'game/sim-only': 'error',
     },
   },
 )
