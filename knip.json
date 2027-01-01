@@ -1,0 +1,3 @@
+{
+  "entry": ["tools/*.ts", "tools/bake/export.ts"]
+}
