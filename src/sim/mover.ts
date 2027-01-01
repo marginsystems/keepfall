@@ -18,6 +18,7 @@ export interface MoverState extends Stance {
   action: string
   holds: number
   grip: V3 | null
+  ready: boolean
 }
 
 export interface Drive {
@@ -36,6 +37,16 @@ export interface Flight {
   left: number
   clock: number
   reach: V3 | null
+}
+
+export interface Windup {
+  at: V3
+  velocity: V3
+  launch: V3
+  clock: number
+  length: number
+  flight: number
+  reach: boolean
 }
 
 export interface Landing extends Stance {
@@ -58,6 +69,7 @@ export interface Mover {
   readonly state: MoverState
   reset(at: Stance): void
   step(drive: Drive): void
+  windUp(windup: Windup): void
   takeOff(flight: Flight, pushed: boolean): void
   fly(flight: Flight): void
   land(landing: Landing): void

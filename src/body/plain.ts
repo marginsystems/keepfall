@@ -1,11 +1,13 @@
 import { AnimationMixer, LoopOnce, LoopRepeat, Vector3 } from 'three'
-import type { AnimationAction, AnimationClip, Bone, Object3D } from 'three'
+import type { AnimationAction, AnimationClip, Object3D } from 'three'
 import { clamp, ease, lerp, smooth, wrap } from '../sim/math.ts'
 import type { V3 } from '../sim/math.ts'
 import type { Mover } from '../sim/mover.ts'
 import { createPlainMover } from '../sim/plain.ts'
 import type { PlainMove } from '../sim/plain.ts'
 import type { Actor, ActorSource } from './actor.ts'
+import { createKick } from './kick.ts'
+import type { Limb } from './kick.ts'
 import { bone, bonesOf, fitClip, reach } from './rig.ts'
 
 interface Take {
@@ -25,15 +27,6 @@ const TAKES: Record<PlainMove, Take> = {
   roll: { clip: 'Roll', from: 0.1, to: 1.15, grip: [2, 2] },
   absorb: { clip: 'Jump_Land', from: 0.05, to: 0.6, grip: [2, 2] },
 }
-const WALK = 1.05
-const JOG = 5.8
-
-interface Limb {
-  upper: Bone
-  lower: Bone
-  end: Bone
-  side: number
-}
 
 export function createPlainActor({ character, ground }: ActorSource, source: Object3D, clips: AnimationClip[]): Actor {
   const inner = createPlainMover(ground)
@@ -50,13 +43,19 @@ export function createPlainActor({ character, ground }: ActorSource, source: Obj
     state: s,
     reset(at) {
       inner.reset(at)
+      kick.stop()
       mark()
     },
     step(d) {
       mark()
       inner.step(d)
     },
+    windUp(w) {
+      mark()
+      inner.windUp(w)
+    },
     takeOff(f, pushed) {
+      if (!pushed) kick.stop()
       inner.takeOff(f, pushed)
     },
     fly(f) {
@@ -98,14 +97,14 @@ export function createPlainActor({ character, ground }: ActorSource, source: Obj
   }
   const arms = [1, -1].map((k) => limb('upperarm', 'lowerarm', 'hand', k))
   const legs = [1, -1].map((k) => limb('thigh', 'calf', 'foot', k))
-  const kept = [...arms, ...legs].flatMap((l) => [l.upper, l.lower])
+  const kick = createKick(character, bones, legs)
+  const kept = [...[...arms, ...legs].flatMap((l) => [l.upper, l.lower]), ...kick.bones]
   const saved = kept.map((b) => b.quaternion.clone())
   const target = new Vector3()
   const pole = new Vector3()
   const edge = new Vector3()
   let grip = 0
   let brace = 0
-  let phase = 0
   let clock = 0
   let fresh = true
 
@@ -130,7 +129,7 @@ export function createPlainActor({ character, ground }: ActorSource, source: Obj
     reach(l.upper, l.lower, l.end, target, pole, share)
   }
 
-  function choose(dt: number): Map<string, number> {
+  function choose(): Map<string, number> {
     const want = new Map<string, number>()
     const now = inner.act
     if (now) {
@@ -139,6 +138,12 @@ export function createPlainActor({ character, ground }: ActorSource, source: Obj
       action.time =
         now.move === 'hang' ? 0.3 + 0.25 * Math.sin(clock * 1.3) : Math.max(0, lerp(take.from, take.to, now.u))
       want.set(take.clip, 1)
+      return want
+    }
+    const leap = kick.mix(inner.windup, inner.flight, inner.stride, want)
+    if (leap !== null) {
+      act('Jump_Start').time = leap
+      act('Jog_Fwd_Loop').time = inner.phase * act('Jog_Fwd_Loop').getClip().duration
       return want
     }
     if (inner.flight) {
@@ -155,8 +160,7 @@ export function createPlainActor({ character, ground }: ActorSource, source: Obj
     }
     const moving = smooth(s.speed / 0.8)
     const run = smooth((s.speed - 1.6) / 1.8)
-    const stride = lerp(act('Walk_Loop').getClip().duration * WALK, act('Jog_Fwd_Loop').getClip().duration * JOG, run)
-    phase = (phase + (s.speed * dt) / stride) % 1
+    const phase = inner.phase
     act('Walk_Loop').time = phase * act('Walk_Loop').getClip().duration
     act('Jog_Fwd_Loop').time = phase * act('Jog_Fwd_Loop').getClip().duration
     act('Idle_Loop').time = clock % act('Idle_Loop').getClip().duration
@@ -193,10 +197,11 @@ export function createPlainActor({ character, ground }: ActorSource, source: Obj
     show(blend, dt) {
       clock += dt
       kept.forEach((b, i) => b.quaternion.copy(saved[i]))
+      kick.restore()
       character.position.set(lerp(was.x, s.x, blend), lerp(was.y, s.y, blend), lerp(was.z, s.z, blend))
       character.rotation.y = was.yaw + wrap(s.yaw - was.yaw) * blend
-      const want = choose(dt)
-      const k = fresh ? 1 : ease(inner.act ? 16 : 12, dt)
+      const want = choose()
+      const k = fresh ? 1 : ease(inner.windup ? 24 : inner.act ? 16 : 12, dt)
       fresh = false
       let total = 0
       for (const [name, w] of weights) {
@@ -208,6 +213,7 @@ export function createPlainActor({ character, ground }: ActorSource, source: Obj
       mixer.update(0)
       kept.forEach((b, i) => saved[i].copy(b.quaternion))
       character.updateMatrixWorld(true)
+      kick.apply(inner.windup, inner.flight, inner.stride, dt)
       hold(dt)
     },
   }

@@ -76,7 +76,8 @@ function leapFrom(kick: number): number {
   const b = bench([cart], v3())
   release(b.pieces[0], [])
   b.run(0.2)
-  b.run(0.1, { jump: true })
+  b.run(0.5, { jump: true }, () => !!b.hero.air)
+  assert.ok(b.hero.air)
   return b.hero.velocity.z
 }
 
@@ -97,7 +98,7 @@ test('a gap too wide from rest is crossed with carried speed', () => {
     })
     const b = bench([cart, floor('far', 7.5, 30)], v3(0, 0, 1.5))
     release(b.pieces[0], [])
-    b.run(1 / 60, { forward: 1, jump: true })
+    b.run(0.5, { forward: 1, jump: true }, () => !!b.hero.air)
     return b.hero.air?.target?.piece === 1
   }
   assert.equal(attempt(0), false)
@@ -124,7 +125,7 @@ test('the hero stops at a deadly edge unless told to jump', () => {
   b.run(4, { forward: 1 })
   assert.equal(b.hero.support, 0)
   assert.ok(b.hero.held)
-  b.run(0.1, { forward: 1, jump: true })
+  b.run(0.5, { forward: 1, jump: true }, () => !!b.hero.air)
   assert.ok(b.hero.air)
 })
 
