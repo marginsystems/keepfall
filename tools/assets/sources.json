@@ -1,0 +1,31 @@
+{
+  "sky": { "asset": "kloofendal_48d_partly_cloudy_puresky", "azimuth": 205, "elevation": 30, "sky": 1.3, "tint": [1.04, 1.0, 0.95], "sun": [1.0, 0.86, 0.68], "strength": 4.2 },
+  "surfaces": {
+    "wall": { "asset": "large_sandstone_blocks_01", "size": "2k" },
+    "ashlar": { "asset": "sandstone_blocks_05", "size": "2k" },
+    "paving": { "asset": "cobblestone_floor_08", "size": "2k" },
+    "rubble": { "asset": "broken_wall", "size": "2k" },
+    "grit": { "asset": "rubble", "size": "1k" },
+    "timber": { "asset": "weathered_planks", "size": "2k" },
+    "iron": { "asset": "rusty_metal_04", "size": "1k" },
+    "rock": { "asset": "marble_cliff_03", "size": "2k" },
+    "turf": { "asset": "aerial_grass_rock", "size": "2k" },
+    "roof": { "asset": "clay_roof_tiles_02", "size": "1k" },
+    "cloth": { "asset": "hessian_230", "size": "1k" }
+  },
+  "models": {
+    "cliff": { "asset": "coastal_cliff_02", "size": "2k", "keep": 0.045 },
+    "face": { "asset": "rock_face_01", "size": "2k", "keep": 0.3 },
+    "crag": { "asset": "rock_face_02", "size": "2k", "keep": 0.2 },
+    "boulder": { "asset": "namaqualand_boulder_05", "size": "1k", "keep": 0.03 },
+    "fort": {
+      "asset": "modular_fort_01",
+      "size": "2k",
+      "only": ["tower_round", "wall_thick_straight_01", "wall_thick_straight_02", "wall_thin_gate_01", "wall_thin_straight_02", "wall_thin_straight_01"]
+    },
+    "barrel": { "asset": "wine_barrel_01", "size": "1k", "keep": 0.4 },
+    "crate": { "asset": "wooden_crate_02", "size": "1k", "keep": 0.4 },
+    "ship": { "asset": "dutch_ship_medium", "size": "1k", "alpha": { "sails": "sails_alpha" } },
+    "shrub": { "asset": "shrub_02", "size": "1k", "alpha": { "": "Alpha" } }
+  }
+}

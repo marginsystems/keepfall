@@ -1,0 +1,10 @@
+node_modules
+dist
+.DS_Store
+.env*
+private
+work
+shots
+tools/assets/cache
+tools/bake/cache
+__pycache__

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="Escape a cliffside fortress as it collapses into the sea." />
+    <title>Keepfall</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path fill='%23c8a46a' d='M3 15V5h2V2h2v3h2V2h2v3h2v10z'/></svg>" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body data-state="loading">
+    <canvas id="game" aria-label="Keepfall" tabindex="0"></canvas>
+    <div id="loading">
+      <h1>Keepfall</h1>
+      <div class="bar"><i id="progress"></i></div>
+      <p id="status" role="status">Loading the fortress</p>
+    </div>
+    <header id="hud">
+      <span id="clock">0:00.0</span>
+      <div class="track"><i id="along"></i></div>
+      <button id="sound" type="button" aria-pressed="false">Sound off</button>
+    </header>
+    <div id="title">
+      <h1>Keepfall</h1>
+      <p>The fortress is falling into the sea. Get out.</p>
+      <button id="play" type="button">Play</button>
+      <p class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> run <kbd>Space</kbd> jump <kbd>C</kbd> let go <span>Drag to look</span></p>
+    </div>
+    <p id="hint" role="status"></p>
+    <div id="end">
+      <h2>You escaped</h2>
+      <p id="result"></p>
+      <button id="again" type="button">Run again</button>
+    </div>
+    <div id="touch">
+      <div id="pad"><i></i></div>
+      <button id="jump" type="button">Jump</button>
+      <button id="drop" type="button">Drop</button>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

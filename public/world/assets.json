@@ -1,0 +1,265 @@
+{
+ "surfaces": {
+  "wall": {
+   "asset": "large_sandstone_blocks_01",
+   "source": "https://polyhaven.com/a/large_sandstone_blocks_01",
+   "authors": [
+    "Rob Tuytel"
+   ],
+   "metres": 3.0,
+   "pixels": 2048,
+   "average": [
+    0.2957,
+    0.2409,
+    0.1447
+   ]
+  },
+  "ashlar": {
+   "asset": "sandstone_blocks_05",
+   "source": "https://polyhaven.com/a/sandstone_blocks_05",
+   "authors": [
+    "Rob Tuytel"
+   ],
+   "metres": 3.0,
+   "pixels": 2048,
+   "average": [
+    0.4417,
+    0.3421,
+    0.2411
+   ]
+  },
+  "paving": {
+   "asset": "cobblestone_floor_08",
+   "source": "https://polyhaven.com/a/cobblestone_floor_08",
+   "authors": [
+    "Rob Tuytel"
+   ],
+   "metres": 2.0,
+   "pixels": 2048,
+   "average": [
+    0.2979,
+    0.2712,
+    0.2272
+   ]
+  },
+  "rubble": {
+   "asset": "broken_wall",
+   "source": "https://polyhaven.com/a/broken_wall",
+   "authors": [
+    "Rob Tuytel"
+   ],
+   "metres": 3.0,
+   "pixels": 2048,
+   "average": [
+    0.2767,
+    0.2403,
+    0.2039
+   ]
+  },
+  "grit": {
+   "asset": "rubble",
+   "source": "https://polyhaven.com/a/rubble",
+   "authors": [
+    "Amal Kumar"
+   ],
+   "metres": 2.0,
+   "pixels": 1024,
+   "average": [
+    0.3564,
+    0.2902,
+    0.2466
+   ]
+  },
+  "timber": {
+   "asset": "weathered_planks",
+   "source": "https://polyhaven.com/a/weathered_planks",
+   "authors": [
+    "Dario Barresi",
+    "Dimitrios Savva"
+   ],
+   "metres": 2.0,
+   "pixels": 2048,
+   "average": [
+    0.0809,
+    0.0574,
+    0.0436
+   ]
+  },
+  "iron": {
+   "asset": "rusty_metal_04",
+   "source": "https://polyhaven.com/a/rusty_metal_04",
+   "authors": [
+    "Amal Kumar"
+   ],
+   "metres": 2.0,
+   "pixels": 1024,
+   "average": [
+    0.1032,
+    0.0697,
+    0.0519
+   ]
+  },
+  "rock": {
+   "asset": "marble_cliff_03",
+   "source": "https://polyhaven.com/a/marble_cliff_03",
+   "authors": [
+    "Amal Kumar"
+   ],
+   "metres": 5.748,
+   "pixels": 2048,
+   "average": [
+    0.3399,
+    0.2159,
+    0.1131
+   ]
+  },
+  "roof": {
+   "asset": "clay_roof_tiles_02",
+   "source": "https://polyhaven.com/a/clay_roof_tiles_02",
+   "authors": [
+    "Amal Kumar"
+   ],
+   "metres": 2.5,
+   "pixels": 1024,
+   "average": [
+    0.305,
+    0.0843,
+    0.0259
+   ]
+  },
+  "cloth": {
+   "asset": "hessian_230",
+   "source": "https://polyhaven.com/a/hessian_230",
+   "authors": [
+    "colormass",
+    "Rico Cilliers"
+   ],
+   "metres": 0.269,
+   "pixels": 1024,
+   "average": [
+    0.2642,
+    0.1885,
+    0.1006
+   ]
+  },
+  "turf": {
+   "asset": "aerial_grass_rock",
+   "source": "https://polyhaven.com/a/aerial_grass_rock",
+   "authors": [
+    "Rob Tuytel"
+   ],
+   "metres": 15.0,
+   "pixels": 2048,
+   "average": [
+    0.1691,
+    0.1212,
+    0.0251
+   ]
+  }
+ },
+ "models": {
+  "cliff": {
+   "asset": "coastal_cliff_02",
+   "source": "https://polyhaven.com/a/coastal_cliff_02",
+   "authors": [
+    "Rob Tuytel"
+   ],
+   "trianglesBefore": 943284,
+   "triangles": 42445,
+   "bytes": 3272936
+  },
+  "face": {
+   "asset": "rock_face_01",
+   "source": "https://polyhaven.com/a/rock_face_01",
+   "authors": [
+    "Dario Barresi"
+   ],
+   "trianglesBefore": 20174,
+   "triangles": 6051,
+   "bytes": 3216372
+  },
+  "crag": {
+   "asset": "rock_face_02",
+   "source": "https://polyhaven.com/a/rock_face_02",
+   "authors": [
+    "Dario Barresi",
+    "Rico Cilliers"
+   ],
+   "trianglesBefore": 29566,
+   "triangles": 5912,
+   "bytes": 3469772
+  },
+  "boulder": {
+   "asset": "namaqualand_boulder_05",
+   "source": "https://polyhaven.com/a/namaqualand_boulder_05",
+   "authors": [
+    "Jenelle van Heerden",
+    "Dario Barresi"
+   ],
+   "trianglesBefore": 89618,
+   "triangles": 2688,
+   "bytes": 939956
+  },
+  "fort": {
+   "asset": "modular_fort_01",
+   "source": "https://polyhaven.com/a/modular_fort_01",
+   "authors": [
+    "Rico Cilliers"
+   ],
+   "trianglesBefore": 28218,
+   "triangles": 17928,
+   "bytes": 8344588
+  },
+  "barrel": {
+   "asset": "wine_barrel_01",
+   "source": "https://polyhaven.com/a/wine_barrel_01",
+   "authors": [
+    "James Ray Cock"
+   ],
+   "trianglesBefore": 10820,
+   "triangles": 4362,
+   "bytes": 495028
+  },
+  "crate": {
+   "asset": "wooden_crate_02",
+   "source": "https://polyhaven.com/a/wooden_crate_02",
+   "authors": [
+    "James Ray Cock",
+    "Jurita Burger"
+   ],
+   "trianglesBefore": 5176,
+   "triangles": 2068,
+   "bytes": 560792
+  },
+  "ship": {
+   "asset": "dutch_ship_medium",
+   "source": "https://polyhaven.com/a/dutch_ship_medium",
+   "authors": [
+    "James Ray Cock",
+    "Rico Cilliers",
+    "Nicolò Zubbini"
+   ],
+   "trianglesBefore": 69162,
+   "triangles": 69162,
+   "bytes": 2834572
+  },
+  "shrub": {
+   "asset": "shrub_02",
+   "source": "https://polyhaven.com/a/shrub_02",
+   "authors": [
+    "Rico Cilliers"
+   ],
+   "trianglesBefore": 27254,
+   "triangles": 27254,
+   "bytes": 573176
+  }
+ },
+ "sky": {
+  "asset": "kloofendal_48d_partly_cloudy_puresky",
+  "source": "https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky",
+  "authors": [
+   "Greg Zaal",
+   "Jarod Guest"
+  ]
+ }
+}
