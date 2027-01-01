@@ -77,6 +77,7 @@ export function steerPilot(pilot: Pilot, world: World): Controls {
     pilot.caught = hero.air.target?.kind === 'grab'
     return pilot.caught ? hold(pilot) : go(pilot, ahead(pilot.heading))
   }
+  if (hero.push) return go(pilot, ahead(pilot.heading))
   if (s.mode === 'climb' && hero.mover.state.grip && pilot.caught) return hold(pilot)
   if (s.mode !== 'hang' && s.mode !== 'climb') pilot.caught = false
   if (s.mode === 'climb' || s.mode === 'recover') return go(pilot, ahead(pilot.heading))

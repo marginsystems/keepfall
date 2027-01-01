@@ -88,6 +88,7 @@ export function reach(
   target: Vector3,
   pole: Vector3,
   share: number,
+  keep = 0,
 ): void {
   if (share <= 0.001) return
   upper.getWorldPosition(a)
@@ -100,6 +101,14 @@ export function reach(
   const far = Math.min(Math.max(dir.length(), 0.05), (l1 + l2) * 0.999)
   dir.normalize()
   bend.copy(pole).addScaledVector(dir, -pole.dot(dir)).normalize()
+  if (keep > 0) {
+    from.subVectors(b, a)
+    from.addScaledVector(dir, -from.dot(dir))
+    bend
+      .multiplyScalar(1 - keep)
+      .addScaledVector(from, keep * 4)
+      .normalize()
+  }
   const along = (l1 * l1 + far * far - l2 * l2) / (2 * far)
   knee
     .copy(a)
@@ -110,4 +119,13 @@ export function reach(
   end.getWorldPosition(c)
   goal.copy(a).addScaledVector(dir, far)
   swing(lower, from.subVectors(c, b), to.subVectors(goal, b))
+}
+
+export function tilt(joint: Object3D, axis: Vector3, angle: number): void {
+  if (Math.abs(angle) < 1e-4) return
+  q.setFromAxisAngle(axis, angle)
+  joint.getWorldQuaternion(w).premultiply(q)
+  if (joint.parent) joint.parent.getWorldQuaternion(p)
+  joint.quaternion.copy(p.invert().multiply(w))
+  joint.updateMatrixWorld(true)
 }

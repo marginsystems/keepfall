@@ -1,4 +1,4 @@
-import { LEAP, arcAt, grabReach, leapReach, planArc } from './flight.ts'
+import { LEAP, arcAt, arcOver, flatten, grabReach, leapReach, planArc } from './flight.ts'
 import type { Arc } from './flight.ts'
 import { add, along, clamp, dot, flat, scale, sub, toLocal, toWorld, unit, v3 } from './math.ts'
 import type { V3 } from './math.ts'
@@ -17,7 +17,7 @@ export interface Target {
   inward: V3
 }
 
-interface Aim {
+export interface Aim {
   target: Target
   arc: Arc
 }
@@ -82,13 +82,37 @@ function inwardOf(target: Target, pieces: readonly Piece[]): V3 {
   return unit(v3(w.x, 0, w.z))
 }
 
-interface Seek {
+export interface Seek {
   from: V3
   dir: V3
   pace: number
   carried: V3
   support: number
   only?: number
+}
+
+function flatter(
+  from: V3,
+  target: Target,
+  pieces: readonly Piece[],
+  shapes: readonly Shape[],
+  arc: Arc,
+  most: number,
+): Arc {
+  const low = flatten(from, arrival(target, pieces, arc.time), arc, most)
+  if (low.time > arc.time - 0.01) return arc
+  const aimed = arcOver(from, arrival(target, pieces, low.time), low.time)
+  return blocked(shapes, from, aimed, target.piece) || flat(aimed.velocity) > most + 0.05 ? arc : aimed
+}
+
+export function reaim(pieces: readonly Piece[], shapes: readonly Shape[], aim: Aim, s: Seek): Aim | null {
+  const { target } = aim
+  const again = seek(pieces, shapes, { ...s, only: target.block.index })
+  if (again?.target.kind === target.kind) return again
+  const boost = Math.max(0, dot(s.carried, s.dir)) + 1
+  const arc = solve(s.from, target, pieces, s.pace + boost, LEAP.most + boost)
+  if (!arc || blocked(shapes, s.from, arc, target.piece)) return null
+  return { target, arc: target.kind === 'land' ? flatter(s.from, target, pieces, shapes, arc, LEAP.most + boost) : arc }
 }
 
 export function seek(pieces: readonly Piece[], shapes: readonly Shape[], s: Seek): Aim | null {
@@ -124,10 +148,11 @@ export function seek(pieces: readonly Piece[], shapes: readonly Shape[], s: Seek
       const arc = solve(s.from, target, pieces, s.pace + boost, LEAP.most + boost)
       if (!arc) continue
       if (blocked(shapes, s.from, arc, target.piece)) continue
+      const flown = target.kind === 'land' ? flatter(s.from, target, pieces, shapes, arc, LEAP.most + boost) : arc
       const cost = gap + (1 - facing) * 8 + (target.kind === 'grab' ? 1.5 : 0) + Math.abs(rise) * 0.3
       if (cost < score) {
         score = cost
-        best = { target, arc }
+        best = { target, arc: flown }
       }
       break
     }

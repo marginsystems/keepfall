@@ -1,5 +1,5 @@
-import { arrival, catchable, seek, targetPoint } from './aim.ts'
-import type { Target } from './aim.ts'
+import { arrival, catchable, reaim, seek, targetPoint } from './aim.ts'
+import type { Aim, Seek, Target } from './aim.ts'
 import { carry, createCarrier, dirToCarrier, dirToWorld, lean, squareTo } from './carrier.ts'
 import type { Carrier } from './carrier.ts'
 import { FALL, LEAP, steer } from './flight.ts'
@@ -27,6 +27,8 @@ import {
 import type { V3 } from './math.ts'
 import type { Drive, Flight, MakeMover, Mover } from './mover.ts'
 import { SEA, pointVelocity, shove, solid } from './pieces.ts'
+import { PUSH, advancePush, createPush, earliest, latest, pushLength, surgeOf, travel } from './push.ts'
+import type { Push } from './push.ts'
 import { WALKABLE, below, shapesIn, slide } from './shapes.ts'
 import type { Hit, Shape } from './shapes.ts'
 import type { Controls, Piece, SimEvent } from './types.ts'
@@ -53,6 +55,7 @@ export interface Hero {
   velocity: V3
   yaw: number
   air: Air | null
+  push: Push | null
   coyote: number
   buffered: number
   prefer: number | undefined
@@ -74,6 +77,7 @@ export function createHero(pieces: readonly Piece[], make: MakeMover, ground: Gr
     velocity: v3(),
     yaw: 0,
     air: null,
+    push: null,
     coyote: 0,
     buffered: 0,
     prefer: undefined,
@@ -84,6 +88,7 @@ export function createHero(pieces: readonly Piece[], make: MakeMover, ground: Gr
 export function placeHero(hero: Hero, pieces: readonly Piece[], at: V3, yaw: number): void {
   hero.carrier = createCarrier()
   hero.air = null
+  hero.push = null
   hero.coyote = hero.buffered = 0
   hero.ground.refresh(origin(), at)
   const hit = hero.ground.hit(at.x, at.z, at.y + 0.5)
@@ -176,53 +181,63 @@ function walk(hero: Hero, pieces: Piece[], c: Controls, events: SimEvent[]): voi
     return
   }
 
+  if (hero.push) {
+    gather(hero, hero.push, pieces, support, events)
+    return
+  }
+
+  let asked: Seek | null = null
   if (s.mode === 'ground') {
     const here = toWorld(hero.carrier.pose, local(hero))
-    const moving = dirToWorld(hero.carrier, v3(s.vx, 0, s.vz))
+    const own = v3(s.vx, 0, s.vz)
+    const moving = dirToWorld(hero.carrier, own)
     const dir = flat(w) > 0.3 ? unit(w) : s.speed > 1 ? unit(moving) : dirToWorld(hero.carrier, ahead(s.yaw))
     const edge = edgeAhead(hero, dir)
     const pushing = flat(w) > 0.5
+    const manual = hero.buffered > 0
     const brink = pushing && edge < 0.5 + s.speed * 0.22 && deadly(hero, dir, edge)
-    const auto = (s.speed > 3 && pushing && edge < Math.max(0.45, s.speed * 0.13)) || brink
-    if (brink) drive.forward = drive.right = 0
-    hero.held = brink
-    if (hero.buffered > 0 || auto) {
+    const running = s.speed > 3 && pushing
+    const roomToWait = running && !s.ready && edge - s.speed * STEP > latest(s.speed)
+    const auto = (running && edge < earliest(s.speed)) || brink
+    if (manual || auto) {
       const carried = support ? pointVelocity(support, here) : v3()
-      const shapes = shapesIn(pieces, undefined, here, 16)
-      const aim =
-        edge < 3.5 || hero.prefer !== undefined
-          ? seek(pieces, shapes, {
-              from: here,
-              dir,
-              pace: Math.max(s.speed, 5),
-              carried,
-              support: hero.support,
-              only: hero.prefer,
-            })
-          : null
-      if (aim) {
-        hero.buffered = 0
-        if (support) shove(support, here, scale(sub(aim.arc.velocity, carried), -0.5))
-        launch(hero, pieces, aim.arc.velocity, aim.target, true, events, aim.arc.time, carried)
-        return
+      const look: Seek = {
+        from: here,
+        dir,
+        pace: Math.max(s.speed, 5),
+        carried,
+        support: hero.support,
+        only: hero.prefer,
       }
-      if (hero.buffered > 0) {
+      const length = pushLength(s.speed, edge)
+      const soon = edge < Math.max(0.45, s.speed * 0.13) || brink
+      let aim = edge < 3.5 || hero.prefer !== undefined ? foresee(hero, pieces, look, own, length) : null
+      if (aim && !manual && !soon && !across(hero, pieces, aim, moving, carried)) aim = null
+      if (aim) {
+        if (manual || !roomToWait || swinging(pieces, aim, support)) {
+          gather(hero, prepare(hero, pieces, look, aim, own, edge), pieces, support, events)
+          return
+        }
+      } else if (manual) {
         drive.jump = true
-      } else if (auto && edge < 0.5 && deep(hero, dir)) {
-        launch(hero, pieces, add(add(carried, moving), v3(0, 3.6, 0)), null, true, events, 0, carried)
+        asked = look
+      } else if (running && (edge < 0.5 || (s.ready && edge < latest(s.speed) + s.speed * 0.12)) && deep(hero, dir)) {
+        gather(hero, begin(hero, look, null, add(moving, v3(0, 3.6, 0)), length), pieces, support, events)
         return
+      } else if (brink) {
+        drive.forward = drive.right = 0
+        hero.held = true
       }
     }
   }
 
   hero.mover.step(drive)
 
-  if (drive.jump && hero.mover.state.mode === 'ground') {
-    hero.buffered = 0
+  if (asked && hero.mover.state.mode === 'ground') {
     const here = toWorld(hero.carrier.pose, local(hero))
-    const carried = support ? pointVelocity(support, here) : v3()
     const moving = dirToWorld(hero.carrier, v3(s.vx, 0, s.vz))
-    launch(hero, pieces, add(add(carried, moving), v3(0, 4.8, 0)), null, true, events, 0, carried)
+    const length = pushLength(s.speed, Infinity)
+    begin(hero, { ...asked, from: here }, null, add(moving, v3(0, 4.8, 0)), length)
     return
   }
   if (drive.jump) hero.buffered = 0
@@ -239,6 +254,87 @@ function walk(hero: Hero, pieces: Piece[], c: Controls, events: SimEvent[]): voi
     hero.support = hit.shape.block.piece
     hero.block = hit.shape.block.index
   }
+}
+
+function swinging(pieces: readonly Piece[], aim: Aim, support: Piece | null): boolean {
+  return pieces[aim.target.piece].spec.joint?.kind === 'swing' || support?.spec.joint?.kind === 'swing'
+}
+
+function across(hero: Hero, pieces: readonly Piece[], aim: Aim, moving: V3, carried: V3): boolean {
+  const own = flat(sub(aim.arc.velocity, carried))
+  return own > flat(moving) * 0.85 && targetPoint(aim.target, pieces).y > hero.at.y - 1.5
+}
+
+function endOf(hero: Hero, look: Seek, own: V3, to: V3, length: number): Seek {
+  const there = along(add(look.from, dirToWorld(hero.carrier, travel(own, to, length))), look.carried, length)
+  return { ...look, from: v3(there.x, look.from.y + look.carried.y * length, there.z) }
+}
+
+function foresee(hero: Hero, pieces: readonly Piece[], look: Seek, own: V3, length: number): Aim | null {
+  const shapes = shapesIn(pieces, undefined, look.from, 16)
+  return seek(pieces, shapes, endOf(hero, look, own, own, length)) ?? seek(pieces, shapes, look)
+}
+
+function prepare(hero: Hero, pieces: readonly Piece[], look: Seek, aim: Aim, own: V3, edge: number): Push {
+  const shapes = shapesIn(pieces, undefined, look.from, 16)
+  const launchOf = (a: Aim): V3 => dirToCarrier(hero.carrier, sub(a.arc.velocity, look.carried))
+  const span = pushLength(flat(own), edge, surgeOf(own, launchOf(aim)))
+  let planned = aim
+  for (let i = 0; i < 2; i++) {
+    planned = reaim(pieces, shapes, aim, endOf(hero, look, own, launchOf(planned), span)) ?? planned
+  }
+  return begin(hero, look, planned, sub(planned.arc.velocity, look.carried), span)
+}
+
+function begin(hero: Hero, look: Seek, aim: Aim | null, own: V3, length: number): Push {
+  const s = hero.mover.state
+  hero.buffered = 0
+  hero.push = createPush(look, aim, local(hero), v3(s.vx, 0, s.vz), dirToCarrier(hero.carrier, own), length)
+  return hero.push
+}
+
+function fallTime(hero: Hero, push: Push): number {
+  const ahead = along(push.at, push.to, 0.5)
+  const drop = clamp(push.at.y - hero.ground.surface(ahead.x, ahead.z, push.at.y + 0.3), 0, 6)
+  return (push.rise + Math.sqrt(push.rise ** 2 + 2 * FALL * drop)) / FALL
+}
+
+function gather(hero: Hero, push: Push, pieces: Piece[], support: Piece | null, events: SimEvent[]): void {
+  const done = advancePush(push)
+  if (!push.aim) {
+    const free = hero.ground.move(push.at, push.at.y)
+    push.at = v3(free.x, push.at.y, free.z)
+  }
+  const floor = hero.ground.surface(push.at.x, push.at.z, push.at.y + 0.45)
+  if (Math.abs(floor - push.at.y) < 0.3) push.at.y = floor
+  const grab = push.aim?.target.kind === 'grab'
+  hero.mover.windUp({
+    at: push.at,
+    velocity: push.velocity,
+    launch: v3(push.to.x, push.rise, push.to.z),
+    clock: push.clock,
+    length: push.length,
+    flight: push.flight || fallTime(hero, push),
+    reach: grab,
+  })
+  if (!done) return
+  const here = toWorld(hero.carrier.pose, local(hero))
+  const carried = support ? pointVelocity(support, here) : v3()
+  const aim =
+    push.aim && solid(pieces[push.aim.target.piece])
+      ? reaim(pieces, shapesIn(pieces, undefined, here, 16), push.aim, { ...push.seek, from: here, carried })
+      : null
+  if (!aim) {
+    const own = dirToWorld(hero.carrier, v3(push.to.x, push.rise, push.to.z))
+    launch(hero, pieces, add(carried, own), null, true, events, 0, carried)
+    return
+  }
+  if (support) shove(support, here, scale(sub(aim.arc.velocity, carried), -0.5))
+  const planned = add(carried, dirToWorld(hero.carrier, push.to))
+  const fix = sub(aim.arc.velocity, planned)
+  const eased =
+    flat(fix) < Math.min(PUSH.slack, aim.arc.time * 3) ? v3(planned.x, aim.arc.velocity.y, planned.z) : aim.arc.velocity
+  launch(hero, pieces, eased, aim.target, true, events, aim.arc.time, carried)
 }
 
 function away(hero: Hero, w: V3): boolean {
@@ -328,6 +424,7 @@ function launch(
   const at = toWorld(hero.carrier.pose, local(hero))
   const air: Air = { at, velocity, clock: 0, top: at.y, start: at.y, left: time, target, from: hero.support, carried }
   hero.air = air
+  hero.push = null
   hero.support = -1
   hero.coyote = 0
   hero.mover.takeOff(sample(hero, air, pieces, shapesIn(pieces, undefined, at, 12)), pushed)

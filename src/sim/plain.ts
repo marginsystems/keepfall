@@ -1,8 +1,10 @@
+import { canPush, flightPhase, planStride, pushPhase, strideOn } from './gait.ts'
+import type { Stride } from './gait.ts'
 import type { Ground, Proxy } from './ground.ts'
 import { STEP, ahead, clamp, ease, heading, lerp, smooth, v3, wrap } from './math.ts'
 import type { V3 } from './math.ts'
 import { HANG } from './mover.ts'
-import type { Drive, Flight, Landing, Ledge, Mover, MoverState, Stance } from './mover.ts'
+import type { Drive, Flight, Landing, Ledge, Mover, MoverState, Stance, Windup } from './mover.ts'
 
 export type PlainMove = 'step' | 'vault' | 'mantle' | 'reach' | 'hang' | 'pull' | 'roll' | 'absorb'
 
@@ -111,6 +113,9 @@ function pathOf(a: Act, u: number): V3 {
 interface PlainMover extends Mover {
   readonly act: { move: PlainMove; u: number; edge: V3 } | null
   readonly flight: Flight | null
+  readonly windup: Windup | null
+  readonly phase: number
+  readonly stride: Stride | null
 }
 
 export function createPlainMover(ground: Ground): PlainMover {
@@ -126,9 +131,13 @@ export function createPlainMover(ground: Ground): PlainMover {
     action: 'idle',
     holds: -1,
     grip: null,
+    ready: true,
   }
   let act: Act | null = null
   let flight: Flight | null = null
+  let windup: Windup | null = null
+  let phase = 0
+  let stride: Stride | null = null
   let pushed = 0
 
   const begin = (a: Act): void => {
@@ -186,6 +195,8 @@ export function createPlainMover(ground: Ground): PlainMover {
     if (s.y - floor <= 0.5) s.y = floor
     if (n > 0.1) s.yaw = wrap(s.yaw + wrap(dir - s.yaw) * ease(12))
     s.action = s.speed < 0.2 ? 'idle' : s.speed < 2.2 ? 'walk' : 'run'
+    phase = strideOn(phase, s.speed)
+    s.ready = canPush(phase, s.speed)
   }
 
   function perform(a: Act, d: Drive): void {
@@ -236,8 +247,19 @@ export function createPlainMover(ground: Ground): PlainMover {
     get flight() {
       return flight
     },
+    get windup() {
+      return windup
+    },
+    get phase() {
+      return phase
+    },
+    get stride() {
+      return stride
+    },
     reset(at: Stance) {
-      flight = null
+      flight = windup = stride = null
+      phase = 0
+      s.ready = true
       pushed = 0
       Object.assign(s, at)
       finish(0)
@@ -247,14 +269,29 @@ export function createPlainMover(ground: Ground): PlainMover {
       if (act) perform(act, d)
       else run(d)
     },
-    takeOff(f) {
+    windUp(w) {
+      if (!windup) stride = s.speed > 2 ? planStride(phase) : null
+      if (stride) phase = pushPhase(stride, w.clock / w.length)
+      windup = w
+      Object.assign(s, w.at)
+      s.vx = w.velocity.x
+      s.vz = w.velocity.z
+      s.speed = Math.hypot(s.vx, s.vz)
+      if (Math.hypot(w.launch.x, w.launch.z) > 1)
+        s.yaw = wrap(s.yaw + wrap(heading(w.launch.x, w.launch.z) - s.yaw) * ease(12))
+      s.action = 'push'
+    },
+    takeOff(f, pushed) {
       finish(0)
+      if (!pushed || !windup) stride = null
+      windup = null
       flight = f
       s.mode = 'air'
       s.action = 'air'
     },
     fly(f) {
       flight = f
+      if (stride) phase = flightPhase(stride, f.clock / Math.max(0.3, f.clock + f.left))
       Object.assign(s, f.at)
       s.vx = f.velocity.x
       s.vz = f.velocity.z
@@ -263,6 +300,8 @@ export function createPlainMover(ground: Ground): PlainMover {
     },
     land(l: Landing) {
       flight = null
+      if (stride) phase = flightPhase(stride, 1)
+      stride = null
       Object.assign(s, { x: l.x, y: l.y, z: l.z, yaw: l.yaw, vx: l.vx, vz: l.vz })
       s.speed = Math.hypot(l.vx, l.vz)
       finish(s.speed)
@@ -286,7 +325,7 @@ export function createPlainMover(ground: Ground): PlainMover {
         })
     },
     grab(l: Ledge) {
-      flight = null
+      flight = stride = null
       hangAt(l.at, l.yaw, l.block)
     },
   }
