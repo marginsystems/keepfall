@@ -146,3 +146,25 @@ test('a wind-up does not carry the hero into a wall', () => {
   assert.ok(b.hero.air)
   assert.ok(b.hero.at.z < 5.8, `inside the wall at ${b.hero.at.z}`)
 })
+
+test('waiting for a foot before a deadly gap neither brakes nor runs off', () => {
+  let waited = 0
+  for (let i = 0; i < 10; i++) {
+    const b = bench([floor('a', -10, 8), floor('b', 11, 25)], v3(0, 0, -i * 0.27))
+    let fastest = 0
+    b.run(5, { forward: 1 }, () => {
+      if (b.hero.push) return true
+      const s = b.hero.mover.state
+      assert.ok(!b.hero.held, 'held before a gap that can be crossed')
+      assert.ok(s.speed > fastest - 0.05, `braked from ${fastest} to ${s.speed}`)
+      fastest = Math.max(fastest, s.speed)
+      if (b.hero.at.z > 8 - (0.5 + s.speed * 0.22) + 0.1) waited++
+      return false
+    })
+    assert.ok(b.hero.push?.aim)
+    assert.ok(b.hero.at.z < 8 - 0.3, `pushed off at ${b.hero.at.z}`)
+    b.run(3, { forward: 1 }, () => b.hero.support === 1)
+    assert.equal(b.hero.support, 1)
+  }
+  assert.ok(waited > 0)
+})

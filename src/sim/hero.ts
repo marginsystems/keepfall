@@ -197,7 +197,7 @@ function walk(hero: Hero, pieces: Piece[], c: Controls, events: SimEvent[]): voi
     const manual = hero.buffered > 0
     const brink = pushing && edge < 0.5 + s.speed * 0.22 && deadly(hero, dir, edge)
     const running = s.speed > 3 && pushing
-    const last = !running || edge <= latest(s.speed)
+    const roomToWait = running && !s.ready && edge - s.speed * STEP > latest(s.speed)
     const auto = (running && edge < earliest(s.speed)) || brink
     if (manual || auto) {
       const carried = support ? pointVelocity(support, here) : v3()
@@ -214,13 +214,9 @@ function walk(hero: Hero, pieces: Piece[], c: Controls, events: SimEvent[]): voi
       let aim = edge < 3.5 || hero.prefer !== undefined ? foresee(hero, pieces, look, own, length) : null
       if (aim && !manual && !soon && !across(hero, pieces, aim, moving, carried)) aim = null
       if (aim) {
-        if (manual || last || s.ready || swinging(pieces, aim, support)) {
+        if (manual || !roomToWait || swinging(pieces, aim, support)) {
           gather(hero, prepare(hero, pieces, look, aim, own, edge), pieces, support, events)
           return
-        }
-        if (brink) {
-          drive.forward = drive.right = 0
-          hero.held = true
         }
       } else if (manual) {
         drive.jump = true
