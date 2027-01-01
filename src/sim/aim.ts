@@ -111,7 +111,7 @@ export function reaim(pieces: readonly Piece[], shapes: readonly Shape[], aim: A
   if (again?.target.kind === target.kind) return again
   const boost = Math.max(0, dot(s.carried, s.dir)) + 1
   const arc = solve(s.from, target, pieces, s.pace + boost, LEAP.most + boost)
-  if (!arc) return null
+  if (!arc || blocked(shapes, s.from, arc, target.piece)) return null
   return { target, arc: target.kind === 'land' ? flatter(s.from, target, pieces, shapes, arc, LEAP.most + boost) : arc }
 }
 

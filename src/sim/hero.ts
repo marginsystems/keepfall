@@ -218,6 +218,10 @@ function walk(hero: Hero, pieces: Piece[], c: Controls, events: SimEvent[]): voi
           gather(hero, prepare(hero, pieces, look, aim, own, edge), pieces, support, events)
           return
         }
+        if (brink) {
+          drive.forward = drive.right = 0
+          hero.held = true
+        }
       } else if (manual) {
         drive.jump = true
         asked = look
