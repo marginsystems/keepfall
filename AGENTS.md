@@ -7,7 +7,7 @@ A one-minute escape through a collapsing cliffside fortress. Three.js, Vite, str
 | Command | What it does |
 | --- | --- |
 | `npm run dev` | the game on a local address |
-| `npm run check` | types, lint, file rules, unused code, copied code, format, tests, build and its size. It passes before every pull request |
+| `npm run check` | types, lint, file rules, unused code, copied code, format, tests, build and its size. It passes before every pull request, and CI runs the same command |
 | `npm run format` | puts every file in shape |
 | `node --test test/world.test.ts` | one test file |
 | `npm run trace [checkpoint] [seconds]` | prints what the autopilot does |
