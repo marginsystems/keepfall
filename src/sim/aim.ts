@@ -102,7 +102,7 @@ function flatter(
   const low = flatten(from, arrival(target, pieces, arc.time), arc, most)
   if (low.time > arc.time - 0.01) return arc
   const aimed = arcOver(from, arrival(target, pieces, low.time), low.time)
-  return blocked(shapes, from, aimed, target.piece) ? arc : aimed
+  return blocked(shapes, from, aimed, target.piece) || flat(aimed.velocity) > most + 0.05 ? arc : aimed
 }
 
 export function reaim(pieces: readonly Piece[], shapes: readonly Shape[], aim: Aim, s: Seek): Aim | null {
