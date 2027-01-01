@@ -101,7 +101,7 @@ void main(){
   vec2 bend=n.xz*vec2(1.,1.)*.06*clamp(60./far,.25,1.5);
   vec2 q=clamp(uv+bend,.002,.998);
   vec3 refl=texture2D(reflection,q).rgb;
-  float facing=max(dot(n,v),0.);
+  float facing=clamp(dot(n,v),0.,1.);
   float fres=.02+.98*pow(1.-facing,5.);
   fres=min(fres,.9);
   float near=texture2D(shoreMap,(worldP.xz-shore.xy)/shore.z).r;

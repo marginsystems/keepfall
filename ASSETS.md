@@ -4,7 +4,7 @@ The code is under the MIT license in `LICENSE`. The assets below keep their own 
 
 ## Sky, surfaces and models
 
-All from [Poly Haven](https://polyhaven.com), [CC0 1.0](https://polyhaven.com/license). `tools/assets/build.sh` fetches and prepares them. `public/world/assets.json` has the same list with more detail.
+All from [Poly Haven](https://polyhaven.com), [CC0 1.0](https://polyhaven.com/license). `tools/assets/build.sh` fetches and prepares them. It and `tools/bake/build.sh` need [uv](https://docs.astral.sh/uv/). `public/world/assets.json` has the same list with more detail.
 
 | File | Source | Authors | Changes |
 | --- | --- | --- | --- |

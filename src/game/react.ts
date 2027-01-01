@@ -36,6 +36,7 @@ export function react(e: SimEvent, world: World, s: Stagecraft): void {
       const p = world.pieces[e.piece]
       const x = extent(p)
       const big = p.reach > 6 ? 1.6 : 1
+      if (HINTS[p.id]) s.hud.hint(HINTS[p.id])
       if (p.spec.joint?.kind === 'swing') break
       const at = p.spec.joint ? toWorld(p.home, p.spec.joint.pivot) : e.at
       const spread = p.spec.joint ? v3(x.x, 0.5, 0.6) : v3(x.x, x.y * 0.6, x.z)
@@ -43,7 +44,6 @@ export function react(e: SimEvent, world: World, s: Stagecraft): void {
       s.effects.chips(at, Math.round(22 * big), spread, 3, 0.16 * big)
       s.follow.shake(0.5 * near(e.at) * big)
       s.sound.play('crack', 0.3 + near(e.at, 60))
-      if (HINTS[p.id]) s.hud.hint(HINTS[p.id])
       break
     }
     case 'impact': {

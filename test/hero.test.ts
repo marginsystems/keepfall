@@ -127,3 +127,27 @@ test('the hero stops at a deadly edge unless told to jump', () => {
   b.run(0.1, { forward: 1, jump: true })
   assert.ok(b.hero.air)
 })
+
+test('jumping back off a moving ledge keeps its speed', () => {
+  const ledge = moving('l', [deck(-3, 3, 11, 17, 1.6, 6, { grab: true })], {
+    kind: 'slide',
+    pivot: v3(),
+    axis: v3(1, 0, 0),
+    max: 50,
+    kick: 2,
+    damping: 0,
+  })
+  const b = bench([floor('a', -5, 8), ledge], v3())
+  b.run(5, { forward: 1 }, () => b.hero.mover.state.mode === 'hang')
+  release(b.pieces[1], [])
+  b.run(0.2)
+  b.run(0.1, { forward: -1, jump: true })
+  const leap = b.events.filter((e) => e.type === 'leap').pop()
+  assert.ok(leap?.type === 'leap' && Math.abs(leap.carried - 2) < 1e-6)
+})
+
+test('a hard landing with no room to roll is still absorbed', () => {
+  const b = bench([floor('a', -5, 1)], v3())
+  b.hero.mover.land({ x: 0, y: 0, z: 0, yaw: 0, vx: 0, vz: 4, drop: 3, impact: 9, running: true })
+  assert.equal(b.hero.mover.state.action, 'absorb')
+})

@@ -1,5 +1,5 @@
 import { cpSync, createReadStream, existsSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { join, resolve, sep } from 'node:path'
 import { defineConfig } from 'vite'
 import type { Plugin } from 'vite'
 
@@ -22,7 +22,7 @@ function localActor(): Plugin {
       if (!present) return
       server.middlewares.use('/local', (req, res, next) => {
         const file = join(data, (req.url ?? '').split('?')[0])
-        if (!file.startsWith(data) || !existsSync(file)) return next()
+        if (!file.startsWith(data + sep) || !existsSync(file)) return next()
         createReadStream(file).pipe(res)
       })
     },

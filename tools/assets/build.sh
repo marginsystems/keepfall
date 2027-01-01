@@ -1,6 +1,6 @@
 #!/bin/sh
 set -e
-command -v uv >/dev/null || { curl -LsSf https://astral.sh/uv/install.sh | sh >/dev/null 2>&1; export PATH="$HOME/.local/bin:$PATH"; }
+command -v uv >/dev/null || { echo "Install uv first: https://docs.astral.sh/uv/" >&2; exit 1; }
 PY="uv run -q --with numpy --with scipy --with pillow python"
 cd "$(dirname "$0")"
 python3 fetch.py

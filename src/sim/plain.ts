@@ -271,7 +271,8 @@ export function createPlainMover(ground: Ground): PlainMover {
         const to = v3(l.x + Math.sin(l.yaw) * 2.6, l.y, l.z + Math.cos(l.yaw) * 2.6)
         if (Math.abs(ground.surface(to.x, to.z, l.y + 0.4) - l.y) < 0.3)
           begin({ move: 'roll', from, to, edge: from, yaw: l.yaw, time: 0, length: LENGTHS.roll, block: -1, exit: 3.5 })
-      } else if (l.drop > 1.6)
+      }
+      if (!act && l.drop > 1.6)
         begin({
           move: 'absorb',
           from,

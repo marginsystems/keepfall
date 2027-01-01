@@ -2,7 +2,8 @@ import js from '@eslint/js'
 import type { Rule } from 'eslint'
 import tseslint from 'typescript-eslint'
 
-const LICENCE = /^\s*(?:@license|SPDX-License-Identifier|Copyright)|^\/\s*<reference/
+const LICENCE =
+  /^(?:\s*(?:@license \S[^\n]*|SPDX-License-Identifier: [\w.+-]+(?: (?:AND|OR|WITH) [\w.+-]+)*|Copyright (?:\(c\) |© )?\d{4}(?:-\d{4})? [^\n]+)\s*|\/\s*<reference (?:types|path|lib)="[^"]+"\s*\/>)$/
 
 const noComments: Rule.RuleModule = {
   meta: {

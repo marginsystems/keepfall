@@ -40,7 +40,14 @@ function localChrome(): string | undefined {
 
 export async function open(query: string, width = 1280, height = 720, root = 'dist'): Promise<Opened> {
   const server = createServer((req, res) => {
-    const path = normalize(decodeURIComponent(new URL(req.url ?? '/', 'http://x').pathname))
+    let path: string
+    try {
+      path = normalize(decodeURIComponent(new URL(req.url ?? '/', 'http://x').pathname))
+    } catch {
+      res.statusCode = 400
+      res.end()
+      return
+    }
     const file = join(root, path.endsWith('/') || path.endsWith('\\') ? `${path}index.html` : path)
     readFile(file).then(
       (body) => {

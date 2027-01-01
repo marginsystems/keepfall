@@ -170,6 +170,8 @@ function walk(hero: Hero, pieces: Piece[], c: Controls, events: SimEvent[]): voi
       null,
       !c.drop,
       events,
+      0,
+      base,
     )
     return
   }

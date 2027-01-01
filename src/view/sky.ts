@@ -88,6 +88,7 @@ export async function loadSky(load: Loader, renderer: WebGLRenderer, scene: Scen
   sun.shadow.mapSize.set(4096, 4096)
   const R = 34
   Object.assign(sun.shadow.camera, { left: -R, right: R, top: R, bottom: -R, near: 1, far: 220 })
+  sun.shadow.camera.updateProjectionMatrix()
   sun.shadow.bias = -0.0003
   sun.shadow.normalBias = 0.04
   scene.add(sun, sun.target)

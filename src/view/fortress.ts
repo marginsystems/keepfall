@@ -105,6 +105,8 @@ export function createFortress(built: Built, pieces: readonly Piece[], s: Surfac
       for (const r of ropes) {
         const g = moving.get(r.piece)
         if (!g) continue
+        r.mesh.visible = g.visible
+        if (!g.visible) continue
         a.set(r.end.x, r.end.y, r.end.z).applyQuaternion(g.quaternion).add(g.position)
         d.subVectors(r.top, a)
         r.mesh.scale.y = d.length()
