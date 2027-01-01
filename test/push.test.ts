@@ -15,7 +15,8 @@ test('a wind-up builds speed gradually and ends at launch speed', () => {
   let done = false
   while (!done) {
     done = advancePush(push)
-    assert.ok(push.velocity.z - last < 0.5)
+    const step = push.velocity.z - last
+    assert.ok(step >= -1e-9 && step < 0.5, `speed changed by ${step} in one tick`)
     last = push.velocity.z
   }
   assert.ok(Math.abs(last - 7) < 1e-9)
